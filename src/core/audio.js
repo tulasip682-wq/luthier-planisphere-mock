@@ -5,6 +5,7 @@ class AudioEngine {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.bgmTimer = null;
   }
 
   _ensureContext() {
@@ -22,6 +23,23 @@ class AudioEngine {
 
   setMuted(muted) {
     this.muted = muted;
+    if (muted && this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    } else if (!muted) {
+      this.startAmbientMusic();
+    }
+  }
+
+  startAmbientMusic() {
+    if (this.muted || this.bgmTimer || typeof window === 'undefined') return;
+    const notes = [196.0, 246.94, 293.66, 329.63, 293.66, 246.94];
+    let step = 0;
+    this.bgmTimer = setInterval(() => {
+      if (this.muted) return;
+      this.playPluck(notes[step % notes.length], 1.6, 0.035);
+      step += 1;
+    }, 1800);
   }
 
   /**
