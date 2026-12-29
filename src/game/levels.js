@@ -48,9 +48,10 @@ export const LEVELS = [
   {
     id: 4,
     title: 'Celestial Theorbo',
-    description: 'Extended bass-course alignment requires fine angular precision.',
+    description: 'Extended bass-course alignment with strong ring coupling and rapid tension barriers.',
     instrument: 'theorbo',
     toleranceDeg: 7,
+    couplingFactor: 0.35,
     chord: [146.83, 220.0, 293.66, 369.99],
     rings: [
       { name: 'Bass Outer', radiusFactor: 0.85, color: '#d4a853', initialDeg: 140, targetDeg: 0, nodesDeg: [0, 120, 240] },
