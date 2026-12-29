@@ -8,6 +8,7 @@ import {
 } from './game/planisphere.js';
 import { renderPlanisphere } from './render/canvasRenderer.js';
 import { attachInputHandlers } from './input/inputHandler.js';
+import { isLevelUnlocked } from './core/progress.js';
 
 const canvas = document.getElementById('planisphere-canvas');
 const ctx = canvas.getContext('2d');
@@ -22,8 +23,10 @@ const commissionTitle = document.getElementById('commission-title');
 const commissionDesc = document.getElementById('commission-desc');
 
 const btnPluck = document.getElementById('btn-pluck');
+const btnRestart = document.getElementById('btn-restart');
 const btnMute = document.getElementById('btn-mute');
 const btnHelp = document.getElementById('btn-help');
+const levelSelectEl = document.getElementById('level-select');
 
 const modalOverlay = document.getElementById('modal-overlay');
 const modalTitle = document.getElementById('modal-title');
@@ -57,6 +60,25 @@ function renderRingButtons() {
   });
 }
 
+function renderLevelSelect() {
+  levelSelectEl.innerHTML = '';
+  for (let i = 0; i < state.totalLevels; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'lvl-btn';
+    const unlocked = isLevelUnlocked(i, state.progress);
+    const completed = state.progress.completedLevels.includes(i);
+    if (i === state.levelIndex) btn.classList.add('active');
+    if (completed) btn.classList.add('completed');
+    btn.disabled = !unlocked;
+    btn.textContent = completed ? `${i + 1}✓` : unlocked ? `${i + 1}` : `${i + 1}🔒`;
+    btn.title = unlocked ? `Play Commission ${i + 1}` : `Complete Commission ${i} to unlock`;
+    btn.addEventListener('click', () => {
+      if (unlocked) startCommission(i);
+    });
+    levelSelectEl.appendChild(btn);
+  }
+}
+
 function updateHUD() {
   hudLevel.textContent = `${state.levelIndex + 1} / ${state.totalLevels}`;
   hudResonance.textContent = `${state.resonance}%`;
@@ -69,6 +91,7 @@ function updateHUD() {
   batteryLeftEl.classList.toggle('low', leftPct <= 25);
   batteryRightEl.classList.toggle('low', rightPct <= 25);
 
+  renderLevelSelect();
   renderRingButtons();
 }
 
@@ -123,6 +146,7 @@ function showHelp() {
 }
 
 btnPluck.addEventListener('click', handlePluck);
+btnRestart.addEventListener('click', () => startCommission(state.levelIndex));
 btnMute.addEventListener('click', toggleMute);
 btnHelp.addEventListener('click', showHelp);
 btnModalClose.addEventListener('click', () => modalOverlay.classList.add('hidden'));

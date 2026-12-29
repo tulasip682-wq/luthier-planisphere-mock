@@ -1,9 +1,12 @@
+import { loadProgress } from './progress.js';
+
 /**
  * Centralized game state for G1744: Luthier Planisphere.
  */
 export const state = {
   levelIndex: 0,
-  totalLevels: 5,
+  totalLevels: 4,
+  progress: loadProgress(),
   score: 0,
   resonance: 0,
   selectedRingIndex: 0,

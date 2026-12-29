@@ -3,6 +3,7 @@ import { LEVELS } from './levels.js';
 import { audio } from '../core/audio.js';
 import { PlanisphereRing, normalizeAngle } from './PlanisphereRing.js';
 import { createHazardsForLevel, isRouteBlocked } from './hazards.js';
+import { markLevelCompleted } from '../core/progress.js';
 
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
@@ -97,6 +98,7 @@ export function pluckPlanisphere() {
   if (allAligned && !state.isComplete) {
     state.isComplete = true;
     state.score += 100 + state.levelIndex * 50;
+    markLevelCompleted(state.levelIndex, state.totalLevels, state.progress);
     audio.playHarmonicChord(level.chord);
     return { complete: true, level, message: 'Sky Portal opened! Commission complete.' };
   }

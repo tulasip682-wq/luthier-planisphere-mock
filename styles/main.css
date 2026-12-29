@@ -125,7 +125,41 @@ html, body {
 
 .hud-actions {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
+}
+
+.level-select {
+  display: flex;
+  gap: 0.25rem;
+  margin-right: 0.35rem;
+}
+
+.lvl-btn {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 3px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--parchment);
+  cursor: pointer;
+}
+
+.lvl-btn.active {
+  border-color: var(--brass);
+  background: rgba(212, 168, 83, 0.2);
+  color: var(--accent-glow);
+}
+
+.lvl-btn.completed {
+  border-color: var(--resonance-ok);
+  color: var(--resonance-ok);
+}
+
+.lvl-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
 }
 
 .btn {
