@@ -42,6 +42,7 @@ export class PlanisphereRing {
     this.aligned = false;
     this.tickAccumulator = 0;
     this.pulseTimer = 0;
+    this.revealProgress = 0;
 
     // Reusable ConstellationNode instances
     this.nodes = nodesDeg.map((deg, i) => new ConstellationNode(deg, `N${i + 1}`));
@@ -70,6 +71,14 @@ export class PlanisphereRing {
     this.nodes.forEach((n) => n.triggerPulse());
   }
 
+  validateAlignment(toleranceRad) {
+    const errorRad = Math.abs(normalizeAngle(this.angle - this.targetAngle));
+    const aligned = errorRad <= toleranceRad;
+    const accuracy = Math.max(0, 1 - errorRad / (Math.PI / 2));
+    this.aligned = aligned;
+    return { aligned, errorRad, accuracy };
+  }
+
   update(dt) {
     if (Math.abs(this.angularVelocity) > 0.0001) {
       this.rotateBy(this.angularVelocity * dt);
@@ -78,6 +87,9 @@ export class PlanisphereRing {
     if (this.pulseTimer > 0) {
       this.pulseTimer = Math.max(0, this.pulseTimer - dt);
     }
+    const targetReveal = this.aligned ? 1 : 0;
+    this.revealProgress += (targetReveal - this.revealProgress) * Math.min(1, dt * 6);
+
     for (const node of this.nodes) {
       node.update(dt);
     }

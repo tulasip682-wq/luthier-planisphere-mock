@@ -54,17 +54,22 @@ export function evaluateResonance() {
   let allAligned = true;
 
   for (const ring of state.rings) {
-    const diff = Math.abs(normalizeAngle(ring.angle - ring.targetAngle));
-    ring.aligned = diff <= toleranceRad;
-    if (!ring.aligned) {
+    const wasAligned = ring.aligned;
+    const { aligned, accuracy } = ring.validateAlignment(toleranceRad);
+
+    if (aligned && !wasAligned) {
+      ring.triggerPulse();
+      audio.playPluck(level.chord[ring.index % level.chord.length] || 330, 0.45, 0.09);
+    }
+
+    if (!aligned) {
       allAligned = false;
     }
-    // Smooth falloff from 1.0 at 0 deg to 0.0 at 90 deg
-    const ringResonance = Math.max(0, 1 - diff / (Math.PI / 2));
-    totalScore += ringResonance;
+    totalScore += accuracy;
   }
 
   state.resonance = Math.round((totalScore / Math.max(1, state.rings.length)) * 100);
+  state.constellationComplete = allAligned;
   return allAligned;
 }
 

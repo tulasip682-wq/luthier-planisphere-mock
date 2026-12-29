@@ -161,9 +161,11 @@ function drawRings(ctx, cx, cy, maxRadius) {
     if (ring.nodes.length >= 2) {
       ctx.save();
       ctx.strokeStyle = strokeColor;
-      ctx.globalAlpha = visualState === 'aligned' ? 0.65 : 0.3;
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 4]);
+      ctx.globalAlpha = 0.25 + ring.revealProgress * 0.7;
+      ctx.lineWidth = 1.5 + ring.revealProgress * 1.5;
+      if (ring.revealProgress < 0.5) {
+        ctx.setLineDash([4, 4]);
+      }
       ctx.beginPath();
       ring.nodes.forEach((node, idx) => {
         const nx = Math.cos(node.localAngle) * r;
