@@ -62,10 +62,13 @@ export const LEVELS = [
   },
   {
     id: 5,
-    title: 'Grand Planisphere 1744',
-    description: 'Masterwork commission: align all four celestial rings to complete the opus.',
-    instrument: 'planisphere',
+    title: 'Echo Chamber 1744',
+    description: 'Rotating acoustic platforms, hidden constellations, and limited battery cells.',
+    instrument: 'echo_chamber',
     toleranceDeg: 6,
+    couplingFactor: 0.4,
+    echoMode: true,
+    initialBattery: 65,
     chord: [261.63, 329.63, 392.0, 523.25],
     rings: [
       { name: 'Zodiac Outer', radiusFactor: 0.88, color: '#d4a853', initialDeg: -135, targetDeg: 0, nodesDeg: [0, 90, 180, 270] },

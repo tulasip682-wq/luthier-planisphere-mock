@@ -32,6 +32,11 @@ export function loadLevel(index) {
   const resonators = level.resonatorsDeg.map((d) => d * DEG_TO_RAD);
   resetLevelState(rings, resonators);
   state.hazards = createHazardsForLevel(state.levelIndex);
+
+  const startBat = level.initialBattery ?? state.batteries.max;
+  state.batteries.left = startBat;
+  state.batteries.right = startBat;
+
   evaluateResonance();
   return level;
 }
@@ -167,7 +172,11 @@ export function updateEffects(dt) {
   const trickleRate = state.levelIndex >= 2 ? 3.5 : 6;
   rechargeBatteries(trickleRate * dt);
 
+  const level = LEVELS[state.levelIndex];
   for (const ring of state.rings) {
+    if (level.echoMode && !ring.aligned) {
+      ring.rotateBy(0.03 * dt);
+    }
     ring.update(dt);
   }
 
