@@ -1,4 +1,5 @@
 import { state } from '../core/state.js';
+import { drawWorkshopEnvironment } from './workshopRenderer.js';
 
 /**
  * Renders the G1744 Luthier Planisphere onto the HTML5 Canvas.
@@ -6,9 +7,11 @@ import { state } from '../core/state.js';
 export function renderPlanisphere(ctx, width, height) {
   ctx.clearRect(0, 0, width, height);
 
+  drawWorkshopEnvironment(ctx, width, height, state.time);
+
   const cx = width / 2;
-  const cy = height / 2;
-  const maxRadius = Math.min(width, height) * 0.4;
+  const cy = height * 0.46;
+  const maxRadius = Math.min(width, height) * 0.36;
 
   drawBlueprintGrid(ctx, cx, cy, maxRadius);
   drawSoundboard(ctx, cx, cy, maxRadius);
