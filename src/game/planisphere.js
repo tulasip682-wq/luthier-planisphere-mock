@@ -109,6 +109,9 @@ export function updateEffects(dt) {
   // Smooth camera pan between workshop benches
   state.cameraX += (state.targetCameraX - state.cameraX) * Math.min(1, dt * 8);
 
+  // Passive trickle recharge for dual batteries
+  rechargeBatteries(6 * dt);
+
   for (const ring of state.rings) {
     ring.update(dt);
   }
@@ -123,17 +126,41 @@ export function updateEffects(dt) {
   }
 }
 
+export function consumeBattery(side, amount) {
+  if (state.batteries[side] < amount) return false;
+  state.batteries[side] = Math.max(0, state.batteries[side] - amount);
+  return true;
+}
+
+export function rechargeBatteries(amount) {
+  state.batteries.left = Math.min(state.batteries.max, state.batteries.left + amount);
+  state.batteries.right = Math.min(state.batteries.max, state.batteries.right + amount);
+}
+
 export function navigateBench(delta) {
-  state.benchIndex = Math.max(0, Math.min(2, state.benchIndex + delta));
+  const nextIndex = Math.max(0, Math.min(2, state.benchIndex + delta));
+  if (nextIndex === state.benchIndex) return false;
+
+  if (nextIndex === 0 && !consumeBattery('left', 10)) return false;
+  if (nextIndex === 2 && !consumeBattery('right', 10)) return false;
+  if (nextIndex === 1) rechargeBatteries(15);
+
+  state.benchIndex = nextIndex;
   // -1: left bench (+180px), 0: center (0px), +1: right bench (-180px)
   state.targetCameraX = (1 - state.benchIndex) * 180;
+  return true;
 }
 
 export function dashRotateRing(ringIndex, direction) {
   const ring = state.rings[ringIndex];
-  if (!ring || state.isComplete) return;
+  if (!ring || state.isComplete) return false;
+
+  const side = direction < 0 ? 'left' : 'right';
+  if (!consumeBattery(side, 25)) return false;
+
   ring.angularVelocity += direction * Math.PI * 2.4;
   audio.playTick(760 + ringIndex * 90);
+  return true;
 }
 
 export function getAngleDegrees(rad) {

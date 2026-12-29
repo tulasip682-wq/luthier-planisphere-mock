@@ -17,6 +17,11 @@ export const state = {
   benchIndex: 1, // 0: Left Bench, 1: Planisphere Station, 2: Right Bench
   cameraX: 0,
   targetCameraX: 0,
+  batteries: {
+    left: 100,
+    right: 100,
+    max: 100,
+  },
 };
 
 export function resetLevelState(rings, resonators) {

@@ -15,6 +15,8 @@ const ctx = canvas.getContext('2d');
 const hudLevel = document.getElementById('hud-level');
 const hudResonance = document.getElementById('hud-resonance');
 const hudScore = document.getElementById('hud-score');
+const batteryLeftEl = document.getElementById('battery-left');
+const batteryRightEl = document.getElementById('battery-right');
 const ringButtonsEl = document.getElementById('ring-buttons');
 const commissionTitle = document.getElementById('commission-title');
 const commissionDesc = document.getElementById('commission-desc');
@@ -59,6 +61,14 @@ function updateHUD() {
   hudLevel.textContent = `${state.levelIndex + 1} / ${state.totalLevels}`;
   hudResonance.textContent = `${state.resonance}%`;
   hudScore.textContent = String(state.score);
+
+  const leftPct = Math.round((state.batteries.left / state.batteries.max) * 100);
+  const rightPct = Math.round((state.batteries.right / state.batteries.max) * 100);
+  batteryLeftEl.style.width = `${leftPct}%`;
+  batteryRightEl.style.width = `${rightPct}%`;
+  batteryLeftEl.classList.toggle('low', leftPct <= 25);
+  batteryRightEl.classList.toggle('low', rightPct <= 25);
+
   renderRingButtons();
 }
 
