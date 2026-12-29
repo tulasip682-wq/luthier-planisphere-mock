@@ -182,7 +182,8 @@ function drawRings(ctx, cx, cy, maxRadius) {
     for (const node of ring.nodes) {
       const nx = Math.cos(node.localAngle) * r;
       const ny = Math.sin(node.localAngle) * r;
-      const pulseBoost = node.pulse * 4;
+      const shimmer = ring.aligned ? Math.sin(state.time * 4 + node.localAngle) * 1.2 : 0;
+      const pulseBoost = node.pulse * 4 + shimmer;
 
       if (node.pulse > 0 || visualState === 'aligned') {
         ctx.fillStyle = strokeColor;

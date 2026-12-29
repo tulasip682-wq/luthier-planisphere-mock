@@ -98,14 +98,26 @@ function drawArchedWindow(ctx, width, height, time) {
     const px = wx + winW * 0.5;
     const py = wy + winH * 0.45;
     const pulse = 1 + Math.sin(time * 4) * 0.08;
-    const portalGrad = ctx.createRadialGradient(px, py, 2, px, py, winW * 0.36 * pulse);
-    portalGrad.addColorStop(0, 'rgba(126, 200, 155, 0.9)');
-    portalGrad.addColorStop(0.6, 'rgba(212, 168, 83, 0.45)');
+    const portalGrad = ctx.createRadialGradient(px, py, 2, px, py, winW * 0.42 * pulse);
+    portalGrad.addColorStop(0, 'rgba(126, 200, 155, 0.95)');
+    portalGrad.addColorStop(0.55, 'rgba(212, 168, 83, 0.5)');
     portalGrad.addColorStop(1, 'rgba(126, 200, 155, 0)');
     ctx.fillStyle = portalGrad;
     ctx.beginPath();
-    ctx.arc(px, py, winW * 0.36 * pulse, 0, Math.PI * 2);
+    ctx.arc(px, py, winW * 0.42 * pulse, 0, Math.PI * 2);
     ctx.fill();
+
+    // Rotating portal astrolabe ring
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(time * 1.2);
+    ctx.strokeStyle = 'rgba(255, 231, 163, 0.75)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, winW * 0.26 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
   }
 
   // Window mullions & frame
@@ -276,10 +288,12 @@ function drawTensionHazards(ctx, width, height, time) {
     const bottomY = height * 0.78;
     const isActive = hazard.state === 'active';
 
-    // Warning or active dissonant string barrier
+    // Warning or active dissonant string barrier with glow
     ctx.strokeStyle = isActive ? '#e05a47' : '#e6a23c';
+    ctx.shadowColor = isActive ? '#e05a47' : '#e6a23c';
+    ctx.shadowBlur = isActive ? 10 : 4;
     ctx.lineWidth = isActive ? 3 : 1.5;
-    ctx.globalAlpha = isActive ? 0.85 : 0.45 + 0.35 * Math.sin(time * 12);
+    ctx.globalAlpha = isActive ? 0.9 : 0.45 + 0.35 * Math.sin(time * 12);
 
     const strings = isActive ? 3 : 1;
     for (let s = 0; s < strings; s++) {
