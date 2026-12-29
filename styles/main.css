@@ -123,6 +123,31 @@ html, body {
   background: #d96b52;
 }
 
+.hazard-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  margin-top: 0.15rem;
+}
+
+.hazard-pill.clear {
+  color: var(--resonance-ok);
+  border: 1px solid rgba(126, 200, 155, 0.35);
+}
+
+.hazard-pill.warning {
+  color: #e6a23c;
+  border: 1px solid rgba(230, 162, 60, 0.5);
+}
+
+.hazard-pill.active {
+  color: #e05a47;
+  border: 1px solid rgba(224, 90, 71, 0.65);
+  background: rgba(224, 90, 71, 0.12);
+}
+
 .hud-actions {
   display: flex;
   align-items: center;

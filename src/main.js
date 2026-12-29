@@ -15,7 +15,9 @@ const ctx = canvas.getContext('2d');
 
 const hudLevel = document.getElementById('hud-level');
 const hudResonance = document.getElementById('hud-resonance');
+const hudConstellation = document.getElementById('hud-constellation');
 const hudScore = document.getElementById('hud-score');
+const hudHazard = document.getElementById('hud-hazard');
 const batteryLeftEl = document.getElementById('battery-left');
 const batteryRightEl = document.getElementById('battery-right');
 const ringButtonsEl = document.getElementById('ring-buttons');
@@ -82,7 +84,22 @@ function renderLevelSelect() {
 function updateHUD() {
   hudLevel.textContent = `${state.levelIndex + 1} / ${state.totalLevels}`;
   hudResonance.textContent = `${state.resonance}%`;
+
+  const alignedCount = state.rings.filter((r) => r.aligned).length;
+  hudConstellation.textContent = `${alignedCount} / ${state.rings.length}`;
   hudScore.textContent = String(state.score);
+
+  // Active hazard status
+  const hasActive = state.hazards.some((h) => h.state === 'active');
+  const hasWarning = state.hazards.some((h) => h.state === 'warning');
+  const hazardState = hasActive ? 'active' : hasWarning ? 'warning' : 'clear';
+  hudHazard.className = `hazard-pill ${hazardState}`;
+  hudHazard.textContent = hasActive ? 'Barrier!' : hasWarning ? 'Warning' : 'Clear';
+
+  // Portal activation feedback
+  if (state.constellationComplete && !state.isComplete) {
+    commissionDesc.textContent = 'Sky Portal Open — Press Space or Pluck to complete!';
+  }
 
   const leftPct = Math.round((state.batteries.left / state.batteries.max) * 100);
   const rightPct = Math.round((state.batteries.right / state.batteries.max) * 100);
