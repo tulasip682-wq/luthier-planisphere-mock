@@ -1,5 +1,6 @@
 import { state } from '../core/state.js';
 import { rotateRing, dashRotateRing, navigateBench } from '../game/planisphere.js';
+import { checkValidInteraction } from '../game/collision.js';
 
 /**
  * Handles pointer drag, mouse wheel, and keyboard controls for the planisphere.
@@ -37,9 +38,25 @@ export function attachInputHandlers(canvas, { onPluck, onToggleMute, onRingSelec
   }
 
   canvas.addEventListener('pointerdown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const hit = checkValidInteraction(
+      e.clientX - rect.left,
+      e.clientY - rect.top,
+      state,
+      rect.width,
+      rect.height
+    );
+
+    if (hit.type === 'node' || hit.type === 'ring') {
+      state.selectedRingIndex = hit.ringIndex;
+      state.rings[hit.ringIndex]?.triggerPulse();
+      onRingSelect?.(hit.ringIndex);
+    } else {
+      pickClosestRing(e.clientX, e.clientY);
+      state.rings[state.selectedRingIndex]?.triggerPulse();
+    }
+
     isDragging = true;
-    pickClosestRing(e.clientX, e.clientY);
-    state.rings[state.selectedRingIndex]?.triggerPulse();
     lastAngle = getPointerAngle(e.clientX, e.clientY);
     canvas.setPointerCapture(e.pointerId);
   });
