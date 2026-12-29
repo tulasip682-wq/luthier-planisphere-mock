@@ -10,9 +10,20 @@ export class TensionHazard {
     this.activeDuration = activeDuration;
     this.timer = phaseOffset;
     this.state = 'clear';
+    this.relaxTimer = 0;
+  }
+
+  temporaryRelax(seconds = 1.5) {
+    this.relaxTimer = Math.max(this.relaxTimer, seconds);
+    this.state = 'clear';
   }
 
   update(dt) {
+    if (this.relaxTimer > 0) {
+      this.relaxTimer = Math.max(0, this.relaxTimer - dt);
+      this.state = 'clear';
+      return;
+    }
     const cycle = this.clearDuration + this.warningDuration + this.activeDuration;
     this.timer = (this.timer + dt) % cycle;
 

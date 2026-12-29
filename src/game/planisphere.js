@@ -69,6 +69,8 @@ export function evaluateResonance() {
 
     if (aligned && !wasAligned) {
       ring.triggerPulse();
+      state.hazards.forEach((h) => h.temporaryRelax(1.5));
+      rechargeBatteries(8);
       audio.playPluck(level.chord[ring.index % level.chord.length] || 330, 0.45, 0.09);
     }
 
@@ -76,6 +78,13 @@ export function evaluateResonance() {
       allAligned = false;
     }
     totalScore += accuracy;
+  }
+
+  const alignedRings = state.rings.filter((r) => r.aligned);
+  if (alignedRings.length >= 2) {
+    alignedRings.forEach((r) => {
+      if (r.pulseTimer <= 0) r.triggerPulse();
+    });
   }
 
   state.resonance = Math.round((totalScore / Math.max(1, state.rings.length)) * 100);
