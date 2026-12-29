@@ -4,6 +4,7 @@ import { audio } from '../core/audio.js';
 import { PlanisphereRing, normalizeAngle } from './PlanisphereRing.js';
 import { createHazardsForLevel, isRouteBlocked } from './hazards.js';
 import { markLevelCompleted } from '../core/progress.js';
+import { calculateLevelScore, evaluateAchievements, LEVEL_REWARDS } from '../core/scoring.js';
 
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
@@ -97,10 +98,36 @@ export function pluckPlanisphere() {
 
   if (allAligned && !state.isComplete) {
     state.isComplete = true;
-    state.score += 100 + state.levelIndex * 50;
+    const scoreResult = calculateLevelScore({
+      accuracy: state.resonance / 100,
+      batteryLeft: state.batteries.left,
+      batteryRight: state.batteries.right,
+      successfulDashes: state.successfulDashes,
+      completionTime: state.levelTime,
+    });
+    state.score += scoreResult.totalScore;
     markLevelCompleted(state.levelIndex, state.totalLevels, state.progress);
+
+    const reward = LEVEL_REWARDS[state.levelIndex] || 'Workshop Keepsake';
+    const achievements = evaluateAchievements(
+      {
+        levelIndex: state.levelIndex,
+        dissonance: state.dissonance,
+        completionTime: state.levelTime,
+        rating: scoreResult.rating,
+      },
+      state.progress
+    );
+
     audio.playHarmonicChord(level.chord);
-    return { complete: true, level, message: 'Sky Portal opened! Commission complete.' };
+    return {
+      complete: true,
+      level,
+      scoreResult,
+      reward,
+      achievements,
+      message: 'Sky Portal opened! Commission complete.',
+    };
   }
 
   // Failure / misalignment feedback
@@ -119,6 +146,9 @@ export function pluckPlanisphere() {
 
 export function updateEffects(dt) {
   state.time += dt;
+  if (!state.isComplete && !state.isFailed) {
+    state.levelTime += dt;
+  }
 
   // Smooth camera pan between workshop benches
   state.cameraX += (state.targetCameraX - state.cameraX) * Math.min(1, dt * 8);
@@ -194,6 +224,7 @@ export function dashRotateRing(ringIndex, direction) {
   if (!consumeBattery(side, 25)) return false;
 
   ring.angularVelocity += direction * Math.PI * 2.4;
+  state.successfulDashes += 1;
   audio.playTick(760 + ringIndex * 90);
   return true;
 }

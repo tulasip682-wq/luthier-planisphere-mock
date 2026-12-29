@@ -121,10 +121,14 @@ function handlePluck() {
 
   if (result.complete) {
     const isLast = state.levelIndex + 1 >= state.totalLevels;
-    modalTitle.textContent = isLast ? 'Masterwork Complete!' : 'Commission Complete';
-    modalBody.textContent = isLast
-      ? `You have harmonized all 1744 commissions with ${state.score} total harmonics.`
-      : `${result.level.title} resonates in true harmony. Ready for the next commission?`;
+    const { rating, totalScore } = result.scoreResult;
+    const achText = result.achievements.length
+      ? ` Achievements: ${result.achievements.join(', ')}.`
+      : '';
+    modalTitle.textContent = isLast
+      ? `Masterwork Complete! (Rank ${rating})`
+      : `Commission Complete — Rank ${rating}`;
+    modalBody.textContent = `${result.level.title}: +${totalScore} pts | Reward: ${result.reward}.${achText}`;
     btnModalNext.textContent = isLast ? 'Play Again' : 'Next Commission';
     btnModalNext.style.display = 'inline-block';
     modalOverlay.classList.remove('hidden');

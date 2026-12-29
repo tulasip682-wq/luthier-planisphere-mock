@@ -14,6 +14,8 @@ export const state = {
   isComplete: false,
   isFailed: false,
   dissonance: 0,
+  levelTime: 0,
+  successfulDashes: 0,
   rings: [],
   resonators: [],
   waves: [],
@@ -38,6 +40,8 @@ export function resetLevelState(rings, resonators) {
   state.isComplete = false;
   state.isFailed = false;
   state.dissonance = 0;
+  state.levelTime = 0;
+  state.successfulDashes = 0;
   state.waves = [];
   state.particles = [];
 }
