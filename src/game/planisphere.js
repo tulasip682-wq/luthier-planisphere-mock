@@ -36,9 +36,15 @@ export function loadLevel(index) {
 
 export function rotateRing(ringIndex, deltaRad) {
   const ring = state.rings[ringIndex];
-  if (!ring || state.isComplete) return;
+  if (!ring || state.isComplete || state.isFailed) return;
 
   ring.rotateBy(deltaRad);
+
+  const level = LEVELS[state.levelIndex];
+  if (level.couplingFactor && state.rings.length > 1) {
+    const coupledIdx = (ringIndex + 1) % state.rings.length;
+    state.rings[coupledIdx].rotateBy(deltaRad * level.couplingFactor);
+  }
 
   if (ring.tickAccumulator >= 8 * DEG_TO_RAD) {
     ring.tickAccumulator = 0;
@@ -115,8 +121,9 @@ export function updateEffects(dt) {
   // Smooth camera pan between workshop benches
   state.cameraX += (state.targetCameraX - state.cameraX) * Math.min(1, dt * 8);
 
-  // Passive trickle recharge for dual batteries
-  rechargeBatteries(6 * dt);
+  // Passive trickle recharge for dual batteries (tighter on Level 3+)
+  const trickleRate = state.levelIndex >= 2 ? 3.5 : 6;
+  rechargeBatteries(trickleRate * dt);
 
   for (const ring of state.rings) {
     ring.update(dt);

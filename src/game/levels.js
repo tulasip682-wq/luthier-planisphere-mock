@@ -33,9 +33,10 @@ export const LEVELS = [
   {
     id: 3,
     title: 'Archtop Resonator',
-    description: 'Balance the twin f-hole harmonics across three brass astrolabe rings.',
+    description: 'Interconnected brass rings couple together—synchronize all three to open the portal.',
     instrument: 'archtop',
     toleranceDeg: 8,
+    couplingFactor: 0.25,
     chord: [220.0, 277.18, 329.63, 440.0],
     rings: [
       { name: 'Brass Outer', radiusFactor: 0.84, color: '#d4a853', initialDeg: -120, targetDeg: 0, nodesDeg: [45, 225] },
