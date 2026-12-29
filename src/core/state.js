@@ -5,7 +5,7 @@ import { loadProgress } from './progress.js';
  */
 export const state = {
   levelIndex: 0,
-  totalLevels: 6,
+  totalLevels: 9,
   screen: 'start', // 'start' | 'playing' | 'paused' | 'level_complete' | 'game_over' | 'victory'
   progress: loadProgress(),
   score: 0,

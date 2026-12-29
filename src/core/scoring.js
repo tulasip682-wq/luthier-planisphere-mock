@@ -9,6 +9,9 @@ export const LEVEL_REWARDS = [
   'Theorbo Ivory Peg',
   'Echo Chamber Resonator',
   '1744 Opus Crown',
+  'Stradivarius Rosette',
+  'Guarneri Golden Varnish',
+  'Celestial Masterwork Seal',
 ];
 
 export function calculateLevelScore({
