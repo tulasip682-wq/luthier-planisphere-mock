@@ -7,6 +7,9 @@ import { drawWorkshopEnvironment } from './workshopRenderer.js';
 export function renderPlanisphere(ctx, width, height) {
   ctx.clearRect(0, 0, width, height);
 
+  ctx.save();
+  ctx.translate(state.cameraX, 0);
+
   drawWorkshopEnvironment(ctx, width, height, state.time);
 
   const cx = width / 2;
@@ -18,6 +21,8 @@ export function renderPlanisphere(ctx, width, height) {
   drawResonatorMarkers(ctx, cx, cy, maxRadius);
   drawRings(ctx, cx, cy, maxRadius);
   drawHarmonicWaves(ctx, cx, cy);
+
+  ctx.restore();
 }
 
 function drawBlueprintGrid(ctx, cx, cy, maxRadius) {

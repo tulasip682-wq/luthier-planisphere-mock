@@ -101,6 +101,9 @@ export function pluckPlanisphere() {
 export function updateEffects(dt) {
   state.time += dt;
 
+  // Smooth camera pan between workshop benches
+  state.cameraX += (state.targetCameraX - state.cameraX) * Math.min(1, dt * 8);
+
   for (const ring of state.rings) {
     ring.update(dt);
   }
@@ -113,6 +116,19 @@ export function updateEffects(dt) {
       state.waves.splice(i, 1);
     }
   }
+}
+
+export function navigateBench(delta) {
+  state.benchIndex = Math.max(0, Math.min(2, state.benchIndex + delta));
+  // -1: left bench (+180px), 0: center (0px), +1: right bench (-180px)
+  state.targetCameraX = (1 - state.benchIndex) * 180;
+}
+
+export function dashRotateRing(ringIndex, direction) {
+  const ring = state.rings[ringIndex];
+  if (!ring || state.isComplete) return;
+  ring.angularVelocity += direction * Math.PI * 2.4;
+  audio.playTick(760 + ringIndex * 90);
 }
 
 export function getAngleDegrees(rad) {

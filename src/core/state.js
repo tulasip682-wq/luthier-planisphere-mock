@@ -14,6 +14,9 @@ export const state = {
   waves: [],
   particles: [],
   time: 0,
+  benchIndex: 1, // 0: Left Bench, 1: Planisphere Station, 2: Right Bench
+  cameraX: 0,
+  targetCameraX: 0,
 };
 
 export function resetLevelState(rings, resonators) {

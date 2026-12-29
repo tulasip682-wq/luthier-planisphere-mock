@@ -1,5 +1,5 @@
 import { state } from '../core/state.js';
-import { rotateRing } from '../game/planisphere.js';
+import { rotateRing, dashRotateRing, navigateBench } from '../game/planisphere.js';
 
 /**
  * Handles pointer drag, mouse wheel, and keyboard controls for the planisphere.
@@ -10,17 +10,17 @@ export function attachInputHandlers(canvas, { onPluck, onToggleMute, onRingSelec
 
   function getPointerAngle(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
+    const cx = rect.left + rect.width / 2 + state.cameraX;
+    const cy = rect.top + rect.height * 0.46;
     return Math.atan2(clientY - cy, clientX - cx);
   }
 
   function pickClosestRing(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
+    const cx = rect.left + rect.width / 2 + state.cameraX;
+    const cy = rect.top + rect.height * 0.46;
     const dist = Math.hypot(clientX - cx, clientY - cy);
-    const maxRadius = Math.min(rect.width, rect.height) * 0.4;
+    const maxRadius = Math.min(rect.width, rect.height) * 0.36;
 
     let bestIdx = state.selectedRingIndex;
     let bestDiff = Infinity;
@@ -39,6 +39,7 @@ export function attachInputHandlers(canvas, { onPluck, onToggleMute, onRingSelec
   canvas.addEventListener('pointerdown', (e) => {
     isDragging = true;
     pickClosestRing(e.clientX, e.clientY);
+    state.rings[state.selectedRingIndex]?.triggerPulse();
     lastAngle = getPointerAngle(e.clientX, e.clientY);
     canvas.setPointerCapture(e.pointerId);
   });
@@ -68,9 +69,15 @@ export function attachInputHandlers(canvas, { onPluck, onToggleMute, onRingSelec
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-      rotateRing(state.selectedRingIndex, -Math.PI / 45);
+      if (e.shiftKey) dashRotateRing(state.selectedRingIndex, -1);
+      else rotateRing(state.selectedRingIndex, -Math.PI / 45);
     } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-      rotateRing(state.selectedRingIndex, Math.PI / 45);
+      if (e.shiftKey) dashRotateRing(state.selectedRingIndex, 1);
+      else rotateRing(state.selectedRingIndex, Math.PI / 45);
+    } else if (e.key === 'q' || e.key === 'Q') {
+      navigateBench(-1);
+    } else if (e.key === 'e' || e.key === 'E') {
+      navigateBench(1);
     } else if (e.key === 'Tab') {
       e.preventDefault();
       state.selectedRingIndex = (state.selectedRingIndex + 1) % state.rings.length;
