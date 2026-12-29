@@ -82,6 +82,9 @@ function startCommission(index) {
 
 function handlePluck() {
   const result = pluckPlanisphere();
+  if (result.message) {
+    commissionDesc.textContent = result.message;
+  }
   updateHUD();
 
   if (result.complete) {

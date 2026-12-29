@@ -92,17 +92,21 @@ export function pluckPlanisphere() {
     state.isComplete = true;
     state.score += 100 + state.levelIndex * 50;
     audio.playHarmonicChord(level.chord);
-    return { complete: true, level };
+    return { complete: true, level, message: 'Sky Portal opened! Commission complete.' };
   }
 
-  // Play a single note proportional to current resonance
+  // Failure / misalignment feedback
   const baseFreq = level.chord[0] || 220;
   const noteIdx = Math.min(
     level.chord.length - 1,
     Math.floor((state.resonance / 100) * level.chord.length)
   );
   audio.playPluck(level.chord[noteIdx] || baseFreq, 1.0, 0.14);
-  return { complete: false, level };
+  return {
+    complete: false,
+    level,
+    message: `Resonance at ${state.resonance}% — align all rings to 0° to open the Sky Portal.`,
+  };
 }
 
 export function updateEffects(dt) {

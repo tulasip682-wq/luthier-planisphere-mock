@@ -93,6 +93,21 @@ function drawArchedWindow(ctx, width, height, time) {
   });
   ctx.globalAlpha = 1;
 
+  // Reachable Sky Portal opens in the arched window when constellation is aligned
+  if (state.constellationComplete) {
+    const px = wx + winW * 0.5;
+    const py = wy + winH * 0.45;
+    const pulse = 1 + Math.sin(time * 4) * 0.08;
+    const portalGrad = ctx.createRadialGradient(px, py, 2, px, py, winW * 0.36 * pulse);
+    portalGrad.addColorStop(0, 'rgba(126, 200, 155, 0.9)');
+    portalGrad.addColorStop(0.6, 'rgba(212, 168, 83, 0.45)');
+    portalGrad.addColorStop(1, 'rgba(126, 200, 155, 0)');
+    ctx.fillStyle = portalGrad;
+    ctx.beginPath();
+    ctx.arc(px, py, winW * 0.36 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   // Window mullions & frame
   ctx.strokeStyle = '#3a2718';
   ctx.lineWidth = 4;
