@@ -1,5 +1,5 @@
 import { state } from '../core/state.js';
-import { rotateRing, dashRotateRing, navigateBench } from '../game/planisphere.js';
+import { rotateRing, dashRotateRing, navigateBench, balanceBatteries, sootheTension } from '../game/planisphere.js';
 import { checkValidInteraction } from '../game/collision.js';
 
 /**
@@ -51,6 +51,8 @@ export function attachInputHandlers(canvas, { onPluck, onToggleMute, onTogglePau
       state.selectedRingIndex = hit.ringIndex;
       state.rings[hit.ringIndex]?.triggerPulse();
       onRingSelect?.(hit.ringIndex);
+    } else if (hit.type === 'bench') {
+      sootheTension();
     } else {
       pickClosestRing(e.clientX, e.clientY);
       state.rings[state.selectedRingIndex]?.triggerPulse();
@@ -112,6 +114,8 @@ export function attachInputHandlers(canvas, { onPluck, onToggleMute, onTogglePau
       onToggleMute?.();
     } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
       onTogglePause?.();
+    } else if (e.key === 'b' || e.key === 'B') {
+      balanceBatteries();
     }
   });
 }

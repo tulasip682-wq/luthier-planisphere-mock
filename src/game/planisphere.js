@@ -215,6 +215,18 @@ export function rechargeBatteries(amount) {
   state.batteries.right = Math.min(state.batteries.max, state.batteries.right + amount);
 }
 
+export function balanceBatteries() {
+  const avg = (state.batteries.left + state.batteries.right) / 2;
+  state.batteries.left = avg;
+  state.batteries.right = avg;
+  audio.playTick(480);
+}
+
+export function sootheTension() {
+  state.hazards.forEach((h) => h.temporaryRelax(2.0));
+  audio.playPluck(440, 0.6, 0.1);
+}
+
 export function navigateBench(delta) {
   const nextIndex = Math.max(0, Math.min(2, state.benchIndex + delta));
   if (nextIndex === state.benchIndex) return false;
