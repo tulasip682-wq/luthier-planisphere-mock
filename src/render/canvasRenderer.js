@@ -102,20 +102,41 @@ function drawRings(ctx, cx, cy, maxRadius) {
   for (const ring of state.rings) {
     const r = maxRadius * ring.radiusFactor;
     const isSelected = ring.index === state.selectedRingIndex;
+    const visualState = ring.getState(isSelected);
+
+    const stateColors = {
+      aligned: '#7ec89b',
+      pulsing: '#ffe7a3',
+      selected: '#ffd57e',
+      idle: ring.color,
+    };
+    const strokeColor = stateColors[visualState];
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(ring.angle);
 
-    // Ring body
-    ctx.strokeStyle = ring.aligned
-      ? '#7ec89b'
-      : isSelected
-        ? '#ffd57e'
-        : ring.color;
-    ctx.lineWidth = isSelected ? 4 : 2.5;
-    ctx.globalAlpha = isSelected ? 0.95 : 0.65;
+    // Rotating star-wheel mask band
+    ctx.strokeStyle = 'rgba(18, 12, 8, 0.55)';
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
 
+    // Star-wheel mask apertures
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 3;
+    ctx.globalAlpha = visualState === 'idle' ? 0.5 : 0.9;
+    for (const ap of ring.maskApertures) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, ap.center - ap.span / 2, ap.center + ap.span / 2);
+      ctx.stroke();
+    }
+
+    // Ring main fret rim
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = isSelected ? 3.5 : 2;
+    ctx.globalAlpha = isSelected || visualState === 'aligned' ? 0.95 : 0.65;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.stroke();
@@ -131,14 +152,43 @@ function drawRings(ctx, cx, cy, maxRadius) {
       ctx.stroke();
     }
 
-    // Star nodes on this ring
-    for (const nodeAngle of ring.nodes) {
-      const nx = Math.cos(nodeAngle) * r;
-      const ny = Math.sin(nodeAngle) * r;
-
-      ctx.fillStyle = ring.aligned ? '#7ec89b' : '#ffd57e';
+    // Visible constellation pattern connecting nodes on this ring
+    if (ring.nodes.length >= 2) {
+      ctx.save();
+      ctx.strokeStyle = strokeColor;
+      ctx.globalAlpha = visualState === 'aligned' ? 0.65 : 0.3;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.arc(nx, ny, isSelected ? 7 : 5.5, 0, Math.PI * 2);
+      ring.nodes.forEach((node, idx) => {
+        const nx = Math.cos(node.localAngle) * r;
+        const ny = Math.sin(node.localAngle) * r;
+        if (idx === 0) ctx.moveTo(nx, ny);
+        else ctx.lineTo(nx, ny);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Star nodes on this ring
+    for (const node of ring.nodes) {
+      const nx = Math.cos(node.localAngle) * r;
+      const ny = Math.sin(node.localAngle) * r;
+      const pulseBoost = node.pulse * 4;
+
+      if (node.pulse > 0 || visualState === 'aligned') {
+        ctx.fillStyle = strokeColor;
+        ctx.globalAlpha = 0.25 + node.pulse * 0.4;
+        ctx.beginPath();
+        ctx.arc(nx, ny, (isSelected ? 10 : 8) + pulseBoost, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = strokeColor;
+      ctx.beginPath();
+      ctx.arc(nx, ny, (isSelected ? 6.5 : 5) + pulseBoost * 0.35, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = '#140f0b';

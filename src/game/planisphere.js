@@ -1,35 +1,30 @@
 import { state, resetLevelState } from '../core/state.js';
 import { LEVELS } from './levels.js';
 import { audio } from '../core/audio.js';
+import { PlanisphereRing, normalizeAngle } from './PlanisphereRing.js';
 
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
 
-/**
- * Normalize an angle in radians to [-PI, PI].
- */
-export function normalizeAngle(rad) {
-  let a = (rad + Math.PI) % (Math.PI * 2);
-  if (a < 0) a += Math.PI * 2;
-  return a - Math.PI;
-}
+export { normalizeAngle };
 
 export function loadLevel(index) {
   const level = LEVELS[index % LEVELS.length];
   state.levelIndex = index % LEVELS.length;
   state.totalLevels = LEVELS.length;
 
-  const rings = level.rings.map((r, i) => ({
-    index: i,
-    name: r.name,
-    radiusFactor: r.radiusFactor,
-    color: r.color,
-    angle: r.initialDeg * DEG_TO_RAD,
-    targetAngle: r.targetDeg * DEG_TO_RAD,
-    nodes: r.nodesDeg.map((d) => d * DEG_TO_RAD),
-    aligned: false,
-    tickAccumulator: 0,
-  }));
+  const rings = level.rings.map(
+    (r, i) =>
+      new PlanisphereRing({
+        index: i,
+        name: r.name,
+        radiusFactor: r.radiusFactor,
+        color: r.color,
+        initialDeg: r.initialDeg,
+        targetDeg: r.targetDeg,
+        nodesDeg: r.nodesDeg,
+      })
+  );
 
   const resonators = level.resonatorsDeg.map((d) => d * DEG_TO_RAD);
   resetLevelState(rings, resonators);
@@ -41,8 +36,7 @@ export function rotateRing(ringIndex, deltaRad) {
   const ring = state.rings[ringIndex];
   if (!ring || state.isComplete) return;
 
-  ring.angle = normalizeAngle(ring.angle + deltaRad);
-  ring.tickAccumulator += Math.abs(deltaRad);
+  ring.rotateBy(deltaRad);
 
   if (ring.tickAccumulator >= 8 * DEG_TO_RAD) {
     ring.tickAccumulator = 0;
@@ -78,13 +72,14 @@ export function pluckPlanisphere() {
   const level = LEVELS[state.levelIndex];
   const allAligned = evaluateResonance();
 
-  // Spawn expanding harmonic wave
+  // Spawn expanding harmonic wave & pulse all rings
   state.waves.push({
     radius: 20,
     maxRadius: 340,
     alpha: 0.9,
     color: allAligned ? '#7ec89b' : '#ffd57e',
   });
+  state.rings.forEach((r) => r.triggerPulse());
 
   if (allAligned && !state.isComplete) {
     state.isComplete = true;
@@ -105,6 +100,10 @@ export function pluckPlanisphere() {
 
 export function updateEffects(dt) {
   state.time += dt;
+
+  for (const ring of state.rings) {
+    ring.update(dt);
+  }
 
   for (let i = state.waves.length - 1; i >= 0; i--) {
     const w = state.waves[i];
