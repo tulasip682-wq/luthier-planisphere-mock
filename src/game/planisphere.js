@@ -146,9 +146,10 @@ export function pluckPlanisphere() {
 
 export function updateEffects(dt) {
   state.time += dt;
-  if (!state.isComplete && !state.isFailed) {
-    state.levelTime += dt;
+  if (state.screen !== 'playing' || state.isComplete || state.isFailed) {
+    return;
   }
+  state.levelTime += dt;
 
   // Smooth camera pan between workshop benches
   state.cameraX += (state.targetCameraX - state.cameraX) * Math.min(1, dt * 8);

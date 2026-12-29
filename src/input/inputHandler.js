@@ -5,7 +5,7 @@ import { checkValidInteraction } from '../game/collision.js';
 /**
  * Handles pointer drag, mouse wheel, and keyboard controls for the planisphere.
  */
-export function attachInputHandlers(canvas, { onPluck, onToggleMute, onRingSelect }) {
+export function attachInputHandlers(canvas, { onPluck, onToggleMute, onTogglePause, onRingSelect }) {
   let isDragging = false;
   let lastAngle = 0;
 
@@ -110,6 +110,8 @@ export function attachInputHandlers(canvas, { onPluck, onToggleMute, onRingSelec
       onPluck?.();
     } else if (e.key === 'm' || e.key === 'M') {
       onToggleMute?.();
+    } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+      onTogglePause?.();
     }
   });
 }

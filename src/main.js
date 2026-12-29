@@ -25,6 +25,7 @@ const commissionTitle = document.getElementById('commission-title');
 const commissionDesc = document.getElementById('commission-desc');
 
 const btnPluck = document.getElementById('btn-pluck');
+const btnPause = document.getElementById('btn-pause');
 const btnRestart = document.getElementById('btn-restart');
 const btnMute = document.getElementById('btn-mute');
 const btnHelp = document.getElementById('btn-help');
@@ -112,15 +113,43 @@ function updateHUD() {
   renderRingButtons();
 }
 
+function showScreen(screenName, { title, body, nextLabel = 'Continue', showNext = true, closeLabel = 'Close' } = {}) {
+  state.screen = screenName;
+  if (screenName === 'playing') {
+    modalOverlay.classList.add('hidden');
+    return;
+  }
+  modalTitle.textContent = title;
+  modalBody.textContent = body;
+  btnModalNext.textContent = nextLabel;
+  btnModalNext.style.display = showNext ? 'inline-block' : 'none';
+  btnModalClose.textContent = closeLabel;
+  modalOverlay.classList.remove('hidden');
+}
+
 function startCommission(index) {
   const level = loadLevel(index);
   commissionTitle.textContent = level.title;
   commissionDesc.textContent = level.description;
-  modalOverlay.classList.add('hidden');
+  showScreen('playing');
   updateHUD();
 }
 
+function togglePause() {
+  if (state.screen === 'playing') {
+    showScreen('paused', {
+      title: 'Workshop Paused',
+      body: 'Take a moment to inspect the planisphere or resume your commission.',
+      nextLabel: 'Resume',
+      closeLabel: 'Restart',
+    });
+  } else if (state.screen === 'paused') {
+    showScreen('playing');
+  }
+}
+
 function handlePluck() {
+  if (state.screen !== 'playing') return;
   const result = pluckPlanisphere();
   if (result.message) {
     commissionDesc.textContent = result.message;
@@ -128,11 +157,12 @@ function handlePluck() {
   updateHUD();
 
   if (state.isFailed) {
-    modalTitle.textContent = 'Commission Failed';
-    modalBody.textContent = 'Dissonant string tension overloaded the soundboard. Try again!';
-    btnModalNext.textContent = 'Retry Commission';
-    btnModalNext.style.display = 'inline-block';
-    modalOverlay.classList.remove('hidden');
+    showScreen('game_over', {
+      title: 'Commission Failed',
+      body: 'Dissonant string tension overloaded the soundboard. Try again!',
+      nextLabel: 'Retry Commission',
+      closeLabel: 'Close',
+    });
     return;
   }
 
@@ -142,13 +172,12 @@ function handlePluck() {
     const achText = result.achievements.length
       ? ` Achievements: ${result.achievements.join(', ')}.`
       : '';
-    modalTitle.textContent = isLast
-      ? `Masterwork Complete! (Rank ${rating})`
-      : `Commission Complete — Rank ${rating}`;
-    modalBody.textContent = `${result.level.title}: +${totalScore} pts | Reward: ${result.reward}.${achText}`;
-    btnModalNext.textContent = isLast ? 'Play Again' : 'Next Commission';
-    btnModalNext.style.display = 'inline-block';
-    modalOverlay.classList.remove('hidden');
+    showScreen(isLast ? 'victory' : 'level_complete', {
+      title: isLast ? `Final Victory! (Rank ${rating})` : `Commission Complete — Rank ${rating}`,
+      body: `${result.level.title}: +${totalScore} pts | Reward: ${result.reward}.${achText}`,
+      nextLabel: isLast ? 'Play Again' : 'Next Commission',
+      closeLabel: 'Close',
+    });
   }
 }
 
@@ -167,12 +196,20 @@ function showHelp() {
 }
 
 btnPluck.addEventListener('click', handlePluck);
+btnPause.addEventListener('click', togglePause);
 btnRestart.addEventListener('click', () => startCommission(state.levelIndex));
 btnMute.addEventListener('click', toggleMute);
 btnHelp.addEventListener('click', showHelp);
-btnModalClose.addEventListener('click', () => modalOverlay.classList.add('hidden'));
+btnModalClose.addEventListener('click', () => {
+  if (state.screen === 'paused') startCommission(state.levelIndex);
+  else showScreen('playing');
+});
 btnModalNext.addEventListener('click', () => {
-  if (state.isFailed) {
+  if (state.screen === 'start' || state.screen === 'paused') {
+    showScreen('playing');
+    return;
+  }
+  if (state.isFailed || state.screen === 'game_over') {
     startCommission(state.levelIndex);
     return;
   }
@@ -184,12 +221,19 @@ btnModalNext.addEventListener('click', () => {
 attachInputHandlers(canvas, {
   onPluck: handlePluck,
   onToggleMute: toggleMute,
+  onTogglePause: togglePause,
   onRingSelect: () => updateHUD(),
 });
 
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 startCommission(0);
+showScreen('start', {
+  title: 'G1744: Luthier Planisphere',
+  body: 'Align the celestial star-wheel rings with the acoustic soundboard resonators. Use the level bar above to select any unlocked commission.',
+  nextLabel: 'Enter Workshop',
+  closeLabel: 'Close',
+});
 
 let lastTime = performance.now();
 function loop(now) {
