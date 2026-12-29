@@ -78,4 +78,22 @@ export const LEVELS = [
     ],
     resonatorsDeg: [0, 45, 90, 135, 180, 225, 270, 315],
   },
+  {
+    id: 6,
+    title: 'Grand Finale: 1744 Opus',
+    description: 'Masterwork finale: synchronize all four coupled rigs through rapid tension barriers.',
+    instrument: 'opus_finale',
+    toleranceDeg: 5,
+    couplingFactor: 0.45,
+    echoMode: true,
+    initialBattery: 60,
+    chord: [220.0, 277.18, 329.63, 440.0, 554.37],
+    rings: [
+      { name: 'Celestial Outer', radiusFactor: 0.89, color: '#d4a853', initialDeg: 150, targetDeg: 0, nodesDeg: [0, 90, 180, 270] },
+      { name: 'Harmonic Mid', radiusFactor: 0.70, color: '#c4933f', initialDeg: -110, targetDeg: 0, nodesDeg: [45, 135, 225, 315] },
+      { name: 'Resonator Inner', radiusFactor: 0.51, color: '#b58938', initialDeg: 95, targetDeg: 0, nodesDeg: [60, 240] },
+      { name: 'Opus Core', radiusFactor: 0.32, color: '#ffd57e', initialDeg: -75, targetDeg: 0, nodesDeg: [120, 300] },
+    ],
+    resonatorsDeg: [0, 45, 60, 90, 120, 135, 180, 225, 240, 270, 300, 315],
+  },
 ];

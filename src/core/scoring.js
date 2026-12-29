@@ -7,6 +7,8 @@ export const LEVEL_REWARDS = [
   'Cremona Amber Varnish',
   'Brass Astrolabe Caliper',
   'Theorbo Ivory Peg',
+  'Echo Chamber Resonator',
+  '1744 Opus Crown',
 ];
 
 export function calculateLevelScore({
@@ -50,7 +52,7 @@ export function evaluateAchievements({ levelIndex, dissonance, completionTime, r
   if (dissonance === 0) grant('pure_resonance', 'Pure Resonance (0 Dissonance)');
   if (completionTime <= 20) grant('swift_luthier', 'Swift Luthier (<20s)');
   if (rating === 'S') grant('master_rating', 'S-Rank Masterwork');
-  if (progress.completedLevels.length >= 4) grant('grand_opus', 'Grand Opus Complete');
+  if (progress.completedLevels.length >= 6) grant('grand_opus', 'Grand Opus Complete');
 
   progress.achievements = unlocked;
   return newlyUnlocked;
