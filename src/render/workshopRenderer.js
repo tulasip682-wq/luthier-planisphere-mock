@@ -1,3 +1,5 @@
+import { state } from '../core/state.js';
+
 /**
  * Renders the 2D 1744 acoustic luthier workshop environment:
  * atmospheric background, arched starlight window, wooden workbenches,
@@ -18,6 +20,7 @@ export function drawWorkshopEnvironment(ctx, width, height, time) {
   drawWallToolsAndBlueprints(ctx, width, height);
   drawWoodenBenches(ctx, width, height);
   drawBenchEquipment(ctx, width, height, time);
+  drawTensionHazards(ctx, width, height, time);
   drawDustMotes(ctx, width, height, time);
 }
 
@@ -243,6 +246,43 @@ function drawBenchEquipment(ctx, width, height, time) {
   ctx.ellipse(cx, by - 16, 3.5, 6.5 * flameScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  ctx.restore();
+}
+
+function drawTensionHazards(ctx, width, height, time) {
+  if (!state.hazards || state.hazards.length === 0) return;
+
+  ctx.save();
+  for (const hazard of state.hazards) {
+    if (hazard.state === 'clear') continue;
+
+    const x = hazard.routeBenchIndex === 0 ? width * 0.28 : width * 0.72;
+    const topY = height * 0.2;
+    const bottomY = height * 0.78;
+    const isActive = hazard.state === 'active';
+
+    // Warning or active dissonant string barrier
+    ctx.strokeStyle = isActive ? '#e05a47' : '#e6a23c';
+    ctx.lineWidth = isActive ? 3 : 1.5;
+    ctx.globalAlpha = isActive ? 0.85 : 0.45 + 0.35 * Math.sin(time * 12);
+
+    const strings = isActive ? 3 : 1;
+    for (let s = 0; s < strings; s++) {
+      const offset = (s - (strings - 1) / 2) * 7;
+      const vib = isActive ? Math.sin(time * 45 + s) * 4 : 0;
+      ctx.beginPath();
+      ctx.moveTo(x + offset, topY);
+      ctx.quadraticCurveTo(x + offset + vib, (topY + bottomY) / 2, x + offset, bottomY);
+      ctx.stroke();
+    }
+
+    // Warning indicator badge
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = isActive ? '#e05a47' : '#e6a23c';
+    ctx.beginPath();
+    ctx.arc(x, topY - 12, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }
 

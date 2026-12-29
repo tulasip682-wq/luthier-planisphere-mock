@@ -13,6 +13,7 @@ export const state = {
   resonators: [],
   waves: [],
   particles: [],
+  hazards: [],
   time: 0,
   benchIndex: 1, // 0: Left Bench, 1: Planisphere Station, 2: Right Bench
   cameraX: 0,

@@ -2,6 +2,7 @@ import { state, resetLevelState } from '../core/state.js';
 import { LEVELS } from './levels.js';
 import { audio } from '../core/audio.js';
 import { PlanisphereRing, normalizeAngle } from './PlanisphereRing.js';
+import { createHazardsForLevel, isRouteBlocked } from './hazards.js';
 
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
@@ -28,6 +29,7 @@ export function loadLevel(index) {
 
   const resonators = level.resonatorsDeg.map((d) => d * DEG_TO_RAD);
   resetLevelState(rings, resonators);
+  state.hazards = createHazardsForLevel(state.levelIndex);
   evaluateResonance();
   return level;
 }
@@ -116,6 +118,10 @@ export function updateEffects(dt) {
     ring.update(dt);
   }
 
+  for (const hazard of state.hazards) {
+    hazard.update(dt);
+  }
+
   for (let i = state.waves.length - 1; i >= 0; i--) {
     const w = state.waves[i];
     w.radius += 260 * dt;
@@ -140,6 +146,11 @@ export function rechargeBatteries(amount) {
 export function navigateBench(delta) {
   const nextIndex = Math.max(0, Math.min(2, state.benchIndex + delta));
   if (nextIndex === state.benchIndex) return false;
+
+  if (isRouteBlocked(state.hazards, nextIndex)) {
+    audio.playPluck(98, 0.25, 0.12);
+    return false;
+  }
 
   if (nextIndex === 0 && !consumeBattery('left', 10)) return false;
   if (nextIndex === 2 && !consumeBattery('right', 10)) return false;
