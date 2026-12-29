@@ -87,6 +87,15 @@ function handlePluck() {
   }
   updateHUD();
 
+  if (state.isFailed) {
+    modalTitle.textContent = 'Commission Failed';
+    modalBody.textContent = 'Dissonant string tension overloaded the soundboard. Try again!';
+    btnModalNext.textContent = 'Retry Commission';
+    btnModalNext.style.display = 'inline-block';
+    modalOverlay.classList.remove('hidden');
+    return;
+  }
+
   if (result.complete) {
     const isLast = state.levelIndex + 1 >= state.totalLevels;
     modalTitle.textContent = isLast ? 'Masterwork Complete!' : 'Commission Complete';
@@ -118,6 +127,10 @@ btnMute.addEventListener('click', toggleMute);
 btnHelp.addEventListener('click', showHelp);
 btnModalClose.addEventListener('click', () => modalOverlay.classList.add('hidden'));
 btnModalNext.addEventListener('click', () => {
+  if (state.isFailed) {
+    startCommission(state.levelIndex);
+    return;
+  }
   const nextIdx = (state.levelIndex + 1) % state.totalLevels;
   if (nextIdx === 0) state.score = 0;
   startCommission(nextIdx);

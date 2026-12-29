@@ -42,7 +42,7 @@ export function createHazardsForLevel(levelIndex) {
     }),
   ];
 
-  if (levelIndex >= 2) {
+  if (levelIndex >= 1) {
     hazards.push(
       new TensionHazard({
         routeBenchIndex: 2,

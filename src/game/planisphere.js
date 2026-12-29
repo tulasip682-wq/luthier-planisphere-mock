@@ -136,8 +136,18 @@ export function updateEffects(dt) {
   }
 }
 
+export function addDissonance(amount) {
+  if (state.isComplete || state.isFailed) return;
+  state.dissonance = Math.max(0, Math.min(100, state.dissonance + amount));
+  if (state.dissonance >= 100) {
+    state.isFailed = true;
+  }
+}
 export function consumeBattery(side, amount) {
-  if (state.batteries[side] < amount) return false;
+  if (state.batteries[side] < amount) {
+    addDissonance(35);
+    return false;
+  }
   state.batteries[side] = Math.max(0, state.batteries[side] - amount);
   return true;
 }
@@ -153,6 +163,7 @@ export function navigateBench(delta) {
 
   if (isRouteBlocked(state.hazards, nextIndex)) {
     audio.playPluck(98, 0.25, 0.12);
+    addDissonance(35);
     return false;
   }
 
