@@ -1,0 +1,27 @@
+/**
+ * Centralized game state for G1744: Luthier Planisphere.
+ */
+export const state = {
+  levelIndex: 0,
+  totalLevels: 5,
+  score: 0,
+  resonance: 0,
+  selectedRingIndex: 0,
+  muted: false,
+  isComplete: false,
+  rings: [],
+  resonators: [],
+  waves: [],
+  particles: [],
+  time: 0,
+};
+
+export function resetLevelState(rings, resonators) {
+  state.rings = rings;
+  state.resonators = resonators;
+  state.selectedRingIndex = 0;
+  state.resonance = 0;
+  state.isComplete = false;
+  state.waves = [];
+  state.particles = [];
+}
